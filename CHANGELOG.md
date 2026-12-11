@@ -13,5 +13,12 @@ the notes of the version's GitHub Release.
 ### Added
 
 - First version of the Orcon integration, created from the Gladys JavaScript template.
+- Local control of an Orcon MVS ventilation unit through its ESPHome controller: fan speed (off, 1 to 3), polling, "Test the connection" action.
+- Scene trigger "Ventilation speed changed", scene actions "Set/Read the ventilation speed", and a "Ventilation" dashboard widget.
+- Manifest texts and documentation in English, French, German and Spanish; new cover image.
+
+### Removed
+
+- The template demo devices, weather driver, scene entries and widget.
 
 [Unreleased]: https://github.com/gboulvin/gladys-orcon/commits/main

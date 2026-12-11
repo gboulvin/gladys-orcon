@@ -3,176 +3,304 @@
   "type": "device",
   "name": "Orcon",
   "description": {
-    "en": "Ventilation Orcon",
-    "fr": "Intégration Orcon pour Gladys Assistant.",
-    "de": "Orcon-Integration für Gladys Assistant.",
-    "es": "Integración de Orcon para Gladys Assistant."
+    "en": "Control your Orcon MVS ventilation unit locally, speed 1 to 3",
+    "fr": "Pilotez votre ventilation Orcon MVS en local, vitesses 1 à 3",
+    "de": "Orcon-MVS-Lüftung lokal steuern, Stufen 1 bis 3",
+    "es": "Controle su ventilación Orcon MVS en local, velocidades 1 a 3"
   },
   "version": "1.0.0",
   "docker_image": "ghcr.io/gboulvin/gladys-orcon:1.0.0",
   "gladys_version": ">=5.1.0",
   "cover_image": "https://raw.githubusercontent.com/gboulvin/gladys-orcon/main/cover.png",
   "categories": ["climate"],
-  "transports": ["local", "cloud"],
+  "transports": ["local"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Getting started",
+        "fr": "Pour commencer",
+        "de": "Erste Schritte",
+        "es": "Primeros pasos"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "The unit is reached through its ESPHome controller (web_server enabled) on your network. No cloud, no account.",
+        "fr": "L'unité est pilotée via son contrôleur ESPHome (web_server activé) sur votre réseau. Pas de cloud, pas de compte.",
+        "de": "Die Anlage wird über ihren ESPHome-Controller (web_server aktiviert) im Heimnetz gesteuert. Keine Cloud, kein Konto.",
+        "es": "La unidad se controla mediante su controlador ESPHome (web_server activado) en su red. Sin nube ni cuenta."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "url": "https://esphome.io/components/web_server/",
+          "label": {
+            "en": "ESPHome web server",
+            "fr": "Serveur web ESPHome",
+            "de": "ESPHome-Webserver",
+            "es": "Servidor web de ESPHome"
+          }
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "host",
+      "type": "string",
+      "label": {
+        "en": "Controller address",
+        "fr": "Adresse du contrôleur",
+        "de": "Adresse des Controllers",
+        "es": "Dirección del controlador"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "IP address or host name of the ESPHome controller.",
+        "fr": "Adresse IP ou nom d'hôte du contrôleur ESPHome.",
+        "de": "IP-Adresse oder Hostname des ESPHome-Controllers.",
+        "es": "Dirección IP o nombre de host del controlador ESPHome."
+      },
+      "placeholder": {
+        "en": "e.g. 192.168.1.50",
+        "fr": "ex. 192.168.1.50",
+        "de": "z. B. 192.168.1.50",
+        "es": "p. ej. 192.168.1.50"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "fan_entity",
+      "type": "string",
+      "label": {
+        "en": "Fan entity id",
+        "fr": "Identifiant de l'entité ventilateur",
+        "de": "Kennung der Lüfter-Entität",
+        "es": "Id de la entidad del ventilador"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
-    },
-    {
-      "key": "unit",
-      "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "description": {
+        "en": "ESPHome object id of the fan (URL /fan/<id>).",
+        "fr": "Identifiant ESPHome du ventilateur (URL /fan/<id>).",
+        "de": "ESPHome-Objekt-ID des Lüfters (URL /fan/<id>).",
+        "es": "Id de objeto ESPHome del ventilador (URL /fan/<id>)."
+      },
+      "placeholder": {
+        "en": "orcon_ventilation",
+        "fr": "orcon_ventilation",
+        "de": "orcon_ventilation",
+        "es": "orcon_ventilation"
+      },
       "required": false,
-      "default": "celsius",
-      "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
-      ]
+      "default": "orcon_ventilation"
     },
     {
       "key": "poll_frequency",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Refresh interval (s)",
+        "fr": "Intervalle de rafraîchissement (s)",
+        "de": "Aktualisierungsintervall (s)",
+        "es": "Intervalo de actualización (s)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "How often the speed is read, in seconds (one minute minimum).",
+        "fr": "Fréquence de lecture de la vitesse, en secondes (une minute minimum).",
+        "de": "Wie oft die Stufe gelesen wird, in Sekunden (mindestens eine Minute).",
+        "es": "Frecuencia de lectura de la velocidad, en segundos (mínimo un minuto)."
       },
       "required": false,
-      "default": 300,
+      "default": 60,
       "min": 60,
       "max": 3600
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar la conexión"
+      },
+      "timeout_seconds": 15
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "speed_changed",
+      "label": {
+        "en": "Ventilation speed changed",
+        "fr": "Vitesse de ventilation modifiée",
+        "de": "Lüfterstufe geändert",
+        "es": "Velocidad de ventilación modificada"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "The ventilation speed changed (remote, scene or dashboard).",
+        "fr": "La vitesse de ventilation a changé (télécommande, scène ou tableau de bord).",
+        "de": "Die Lüfterstufe hat sich geändert (Fernbedienung, Szene oder Dashboard).",
+        "es": "La velocidad de ventilación cambió (mando, escena o panel)."
       },
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
+          "key": "speed",
           "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
+          "label": {
+            "en": "New speed",
+            "fr": "Nouvelle vitesse",
+            "de": "Neue Stufe",
+            "es": "Nueva velocidad"
+          },
           "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
+            {
+              "value": "0",
+              "label": {
+                "en": "Off",
+                "fr": "Arrêt",
+                "de": "Aus",
+                "es": "Apagado"
+              }
+            },
+            {
+              "value": "1",
+              "label": {
+                "en": "Speed 1",
+                "fr": "Vitesse 1",
+                "de": "Stufe 1",
+                "es": "Velocidad 1"
+              }
+            },
+            {
+              "value": "2",
+              "label": {
+                "en": "Speed 2",
+                "fr": "Vitesse 2",
+                "de": "Stufe 2",
+                "es": "Velocidad 2"
+              }
+            },
+            {
+              "value": "3",
+              "label": {
+                "en": "Speed 3",
+                "fr": "Vitesse 3",
+                "de": "Stufe 3",
+                "es": "Velocidad 3"
+              }
+            }
           ]
         }
       ],
       "variables": [
         {
-          "key": "target",
-          "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "key": "speed",
+          "type": "number",
+          "label": {
+            "en": "New speed",
+            "fr": "Nouvelle vitesse",
+            "de": "Neue Stufe",
+            "es": "Nueva velocidad"
+          }
+        },
+        {
+          "key": "previous_speed",
+          "type": "number",
+          "label": {
+            "en": "Previous speed",
+            "fr": "Vitesse précédente",
+            "de": "Vorherige Stufe",
+            "es": "Velocidad anterior"
+          }
         }
       ]
     }
   ],
   "scene_actions": [
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
+      "key": "set_speed",
+      "label": {
+        "en": "Set the ventilation speed",
+        "fr": "Régler la vitesse de ventilation",
+        "de": "Lüfterstufe einstellen",
+        "es": "Ajustar la velocidad de ventilación"
+      },
       "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+        "en": "Set the unit to off or speed 1 to 3.",
+        "fr": "Met l'unité à l'arrêt ou aux vitesses 1 à 3.",
+        "de": "Stellt die Anlage auf Aus oder Stufe 1 bis 3.",
+        "es": "Pone la unidad en apagado o velocidad 1 a 3."
       },
       "timeout_seconds": 15,
       "fields": [
         {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "key": "speed",
+          "type": "number",
+          "label": {
+            "en": "Speed",
+            "fr": "Vitesse",
+            "de": "Stufe",
+            "es": "Velocidad"
+          },
+          "required": true,
+          "default": 1,
+          "min": 0,
+          "max": 3
         }
       ],
       "outputs": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "speed",
+          "type": "number",
+          "label": {
+            "en": "Applied speed",
+            "fr": "Vitesse appliquée",
+            "de": "Eingestellte Stufe",
+            "es": "Velocidad aplicada"
+          }
+        }
+      ]
+    },
+    {
+      "key": "refresh",
+      "label": {
+        "en": "Read the ventilation speed",
+        "fr": "Lire la vitesse de ventilation",
+        "de": "Lüfterstufe auslesen",
+        "es": "Leer la velocidad de ventilación"
+      },
+      "description": {
+        "en": "Read the current speed from the unit now.",
+        "fr": "Lit tout de suite la vitesse actuelle de l'unité.",
+        "de": "Liest die aktuelle Stufe sofort aus der Anlage.",
+        "es": "Lee ahora la velocidad actual de la unidad."
+      },
+      "timeout_seconds": 15,
+      "outputs": [
+        {
+          "key": "speed",
+          "type": "number",
+          "label": {
+            "en": "Current speed",
+            "fr": "Vitesse actuelle",
+            "de": "Aktuelle Stufe",
+            "es": "Velocidad actual"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "ventilation",
+      "label": {
+        "en": "Ventilation",
+        "fr": "Ventilation",
+        "de": "Lüftung",
+        "es": "Ventilación"
       },
-      "icon": "activity",
+      "description": {
+        "en": "Current speed and buttons for off, speed 1, 2 and 3.",
+        "fr": "Vitesse actuelle et boutons arrêt, vitesse 1, 2 et 3.",
+        "de": "Aktuelle Stufe und Tasten für Aus, Stufe 1, 2 und 3.",
+        "es": "Velocidad actual y botones de apagado, velocidad 1, 2 y 3."
+      },
+      "icon": "wind",
       "action_timeout_seconds": 15
     }
   ]
